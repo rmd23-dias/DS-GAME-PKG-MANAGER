@@ -3,8 +3,13 @@
 
 A cautious file-copy utility concept for backing up ordinary, user-accessible `.pkg` files from PS4 storage to an exFAT USB drive.
 
-## Current status
-This repository currently contains a portable C++17 copy-engine prototype and host-side tests. **It is not a PS4 application and does not produce an installable PKG yet.** GitHub Actions validates the portable engine on Linux; it does not claim PS4 compatibility.
+## Build status
+- Portable C++17 host copy-engine prototype: **built and tested successfully** in GitHub Actions.
+- OpenOrbis PS4 toolchain smoke build: **ELF and SELF/EBOOT generation succeeded** in GitHub Actions.
+- The PS4 smoke build is only a diagnostic app that prints a message and does not access storage.
+- **No installable PKG for the finished manager has been produced yet.**
+
+[Open the successful PS4 smoke-build run](https://github.com/rmd23-dias/DS-GAME-PKG-MANAGER/actions/runs/47535949920) and download the `ds-game-ps4-smoke-build` artifact.
 
 ## Planned features
 - Browse only paths the running homebrew process is permitted to access.
