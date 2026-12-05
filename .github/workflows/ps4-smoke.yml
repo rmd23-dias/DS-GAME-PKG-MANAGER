@@ -1,0 +1,45 @@
+name: PS4 toolchain smoke build
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  ps4-smoke:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host compiler tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Download OpenOrbis PS4 toolchain
+        run: |
+          mkdir -p "$RUNNER_TEMP/openorbis"
+          curl -L --fail --retry 3 \
+            https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
+            -o "$RUNNER_TEMP/openorbis/toolchain.tar.gz"
+          tar -xzf "$RUNNER_TEMP/openorbis/toolchain.tar.gz" -C "$RUNNER_TEMP/openorbis"
+          echo "OO_PS4_TOOLCHAIN=$RUNNER_TEMP/openorbis/OpenOrbis/PS4Toolchain" >> "$GITHUB_ENV"
+      - name: Compile PS4 ELF
+        run: |
+          clang++ --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c \
+            -isysroot "$OO_PS4_TOOLCHAIN" \
+            -isystem "$OO_PS4_TOOLCHAIN/include" \
+            -isystem "$OO_PS4_TOOLCHAIN/include/c++/v1" \
+            ps4/main.cpp -o main.o
+          ld.lld -m elf_x86_64 -pie --script "$OO_PS4_TOOLCHAIN/link.x" \
+            --eh-frame-hdr -L"$OO_PS4_TOOLCHAIN/lib" \
+            -lc -lkernel -lc++ "$OO_PS4_TOOLCHAIN/lib/crt1.o" main.o -o ds_game_pkg_manager.elf
+      - name: Create PS4 SELF/EBOOT
+        run: |
+          "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" \
+            -in=ds_game_pkg_manager.elf -out=eboot.bin \
+            --eboot "eboot.bin" --paid 0x3800000000000011
+      - name: Upload PS4 smoke-build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ds-game-ps4-smoke-build
+          path: |
+            ds_game_pkg_manager.elf
+            eboot.bin
+          if-no-files-found: error
