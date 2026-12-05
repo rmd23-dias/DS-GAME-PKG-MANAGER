@@ -15,7 +15,7 @@
 - The diagnostic app is not yet a file manager and does not access storage.
 
 ## 9.00 milestones
-1. **Launch test:** create an installable diagnostic PKG and confirm install/launch on PS4 HEN 9.00.
+1. **Launch test:** create an installable diagnostic PKG (workflow added; build pending) and confirm install/launch on PS4 HEN 9.00.
 2. **USB discovery:** inspect mounted volumes using verified runtime APIs; detect writable exFAT storage without hard-coding an unverified mount path.
 3. **File browser:** enumerate only directories and files accessible to the homebrew process; filter ordinary `.pkg` files.
 4. **Copy engine:** stream-copy to USB, show progress, support safe cancellation, preserve source, and refuse overwrite.
