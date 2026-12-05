@@ -51,8 +51,6 @@ jobs:
             -in=ds_game_pkg_manager.elf -out=eboot.bin \
             --eboot "eboot.bin" --paid 0x3800000000000011
       - name: Create package metadata and icon
-        env:
-          PKG_TOOL: ${{ env.PKG_TOOL }}
         run: |
           mkdir -p sce_sys
           python3 tools/make_pkg_icon.py
