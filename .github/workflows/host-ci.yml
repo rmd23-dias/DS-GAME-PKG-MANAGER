@@ -1,0 +1,23 @@
+name: Host prototype CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Upload host prototype
+        uses: actions/upload-artifact@v4
+        with:
+          name: ds-game-pkg-manager-host-prototype
+          path: build/ds_pkg_manager_host
+          if-no-files-found: error
